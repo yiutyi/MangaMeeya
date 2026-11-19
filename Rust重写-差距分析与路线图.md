@@ -34,7 +34,7 @@
 |---|---|---|---|
 | A1 | **工程骨架** | 无 Cargo workspace、无 crate 划分 | 按 DLL 边界切 crate：`core` / `codec-jpg` / `codec-png` / `codec-jp2` / `archive` / `pdf` / `image-fx` / `ui` / `config` |
 | A2 | **技术选型** | GUI 框架、编解码 crate、SIMD 路径均未定 | egui / iced / slint 三选一；验证 JPEG2000、RAR/LZH、PDF 的 Rust crate 可行性（**这几项最可能卡住**） |
-| A3 | **行为基准 (golden tests)** | 没有可运行的对照组 | 用 Wine 或 Windows 跑原版，对同一输入抓输出图，建立逐像素比对集——**这是验证"重现"成败的唯一标尺** |
+| A3 | **行为基准 (golden tests)** | ~~没有可运行的对照组~~ → **已验证 Wine+Xvfb 可行**（见 6.4） | 现在可用 `xvfb-run + wine` 对同输入抓原版输出图，建立逐像素比对集 |
 
 ### B 层 —— 忠实重现绕不开
 
@@ -112,11 +112,49 @@ GetFileInfo, GetFile, GetArchiveInfo
 
 > **对 Rust 重写的意义**：归档模块同样是"封装现成库"而非自研算法。Rust 生态有 `zip`、`rar`、`flate2`、`bzip2`、`sevenz-rust` 等 crate 可一一对应；需还原的是 `ArcOpen→ArcGetFileInfo→ArcExtractFile` 的调用契约和"书库内书库"（嵌套压缩包临时解压）逻辑。
 
-### 6.3 结论修正
+### 6.3 全部 6 个 DLL 反编译完成（合计 5,795 函数）
 
-差距 B1（"DLL 是最大黑盒"）经实证后**风险下调**：两个最关键的 DLL 都是对成熟第三方库（Intel IJL、7-Zip/bzip2）的薄封装，算法逆向需求低，主要是 ABI 兼容层重写。剩余 `png/gif/jp2/pdf.dll` 结构类似（统一 ABI + 静态库），可按同一模式快速处理。
+本轮追加反编译 `png/gif/jp2/pdf.dll`，打包进 `MangaMeeya-伪代码-DLL.tar.gz`（2.2 MB）。库依赖与 ABI 实证：
 
-**重写策略因此更清晰**：核心工作量在 UI 事件架构（B5）、行为基准（A3）与格式规格固化（B4），而非底层算法。
+| DLL | 函数数 | 底层库（实证） | Rust 对应 crate |
+|---|---|---|---|
+| `jpg.dll` | 953 | Intel IJL | `zune-jpeg` / `jpeg-decoder` |
+| `arc.dll` | 865 | 7-Zip + bzip2 + zlib | `sevenz-rust`/`zip`/`bzip2`/`flate2` |
+| `png.dll` | 618 | libpng + zlib 1.1.4 | `png` / `flate2` |
+| `gif.dll` | 603 | 自实现 GIF（统一 ABI） | `gif` |
+| `jp2.dll` | 1213 | 自实现 JPEG 2000 | `openjpeg-sys` / `jp2` |
+| `pdf.dll` | 1543 | **Xpdf**（`xpdfrc` 在仓库内） | `pdf` crate / 绑定 mupdf |
+
+**统一 ABI**：6 个 DLL 全部暴露 `GetPicture / GetPictureInfo / GetPreview / GetPluginInfo`（Susie 风格），`arc/pdf` 额外扩展专用函数集。
+
+### 6.4 行为基准（A3）—— 已验证可行 ✅
+
+在本沙盒用 **Wine 9.0（win32 prefix）+ Xvfb** 成功运行原版 `MangaMeeya.exe`：
+
+- 部署 `original/` 全部主 DLL + `AvisynthPlugin/`（8 个）+ `SusiePlugin/`（14 个）+ 测试图片后，程序稳定运行、错误日志 0 行。
+- 截图证实：图片（hondana01.jpg / Super Milk chan）**完整清晰渲染**，全屏无边框模式正常。
+- 曾出现 `MangaMeeya.dll failed to load` 对话框，原因是漏复制 Avisynth 插件目录——补全后消失，印证插件强依赖。
+
+> **这是本项目最关键的去风险成果**：A3（行为基准）从"最高风险"变为"已打通"。现在可以用 `xvfb-run + wine` 对同一输入抓原版输出图，与 Rust 实现做逐像素比对。
+
+### 6.5 结论修正
+
+差距 B1（"DLL 是最大黑盒"）经实证后**风险大幅下调**：6 个 DLL 全部是成熟第三方库的封装（IJL / 7-Zip / libpng / Xpdf / 自实现 JPEG2000），算法逆向需求低，Rust 版主要是 ABI 兼容层 + crate 选型。差距 A3（行为基准）**已验证打通**。
+
+**重写策略因此清晰**：核心工作量在 UI 事件架构（B5，3872 行消息过程）、格式规格固化（B4）与逐模块像素比对测试，而非底层算法逆向。
+
+---
+
+## 七、环境备注（本轮新增）
+
+- **动态运行**：Wine 9.0（`wine32` + i386 架构）+ Xvfb，prefix 在 `/tmp/wine_mm`，原版部署在 `/tmp/wine_mm/drive_c/MangaMeeya/`。启动命令：
+  ```bash
+  export WINEARCH=win32 WINEPREFIX=/tmp/wine_mm DISPLAY=:99
+  Xvfb :99 -screen 0 1024x768x24 &    # 若未运行
+  cd /tmp/wine_mm/drive_c/MangaMeeya
+  wine MangaMeeya.exe "C:\\MangaMeeya\\test\\hondana01.jpg"
+  ```
+- **注意**：`pkill -f "MangaMeeya.exe"` 会匹配到 shell 自身命令行导致自杀，清理进程请用 `pkill -x MangaMeeya.exe`。
 
 ---
 
