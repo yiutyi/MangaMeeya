@@ -256,11 +256,26 @@ rea decompile-all MangaMeeya.exe --provider ghidra --output <新目录>  # 全�
 ## 八、结论与建议
 
 1. **项目现状**：这是逆向教育资料库，不是软件工程意义上的"代码项目"；仓库 `master` 分支的实质产物是 `original/` 里的原版制品与资料。
-2. **重建起点**：优先利用 `MangaMeeya.i64` 恢复函数边界与命名，再按 DLL 边界（编解码 / 图像处理 / 归档）分模块用 Rust 重写，每个模块以原版 DLL 作行为基准。已导出的 3,198 份 Ghidra 伪代码可作为逐函数对照的"活体参考"。
-3. **性能策略**：原版重度依赖 Intel IPP/IJL 与全内存缓存；Rust 版可用 `simd`/`rayon`/现代 codec crate（如 `image`、`jpeg-decoder`、SIMD 化）在保持"快速加载"体验的同时规避内存崩溃。
+2. **重建起点**：按 DLL 边界（编解码 / 图像处理 / 归档）分模块用 Rust 重写，以原版作**功能/语义**对照（非像素比对）。已导出的 3,198 份主程序 + 5,795 份 6 DLL 伪代码可作逐函数"活体参考"。
+3. **性能策略**：原版重度依赖 Intel IPP/IJL 与全内存缓存；Rust 版用现代 codec crate + `simd`/`rayon` 保持"快速加载"体验，并以字节预算分级缓存替代全 RAM 模型，规避大 ZIP 崩溃。
 4. **安全增强**：Rust 重写天然修复内存安全问题，并应补齐 ASLR/DEP/CFG、代码签名等现代防护（原版全部关闭）。
-5. **插件 ABI 已明确**：函数级实证表明插件契约为 `GetDllVersion/CheckPicture/LoadPictureInfo/LoadPicture/SavePicture`（`arc/pdf` 扩展专用集，`jpg` 用 IJL）。Rust 版可按此 ABI 设计兼容层，实现与原版插件/资源的渐进式替换。
-6. **进一步工作（如需要）**：对 7 个 DLL 逐个跑 `decompile-all` 出伪代码，还原精确编解码/压缩算法；结合 `FUN_004bce80` 的 3,872 行消息分发，拆分出可并行的 UI 与预读子模块。
+5. **插件 ABI 已明确**：函数级实证表明插件契约为 Susie 风格 `GetPicture/GetPictureInfo/GetPreview/GetPluginInfo`（`arc/pdf` 扩展专用集，`jpg` 用 IJL）。**需求变更后放弃二进制 ABI 兼容**，改用原生 Rust 滤镜 + WASM 扩展点实现语义等价。
+6. **进一步工作**：见 `research/` 六份深度研究（索引 `research/README.md`）与 `Rust重写-差距分析与路线图.md`；当前处于"选型已定、待建 P0 骨架"节点。
+
+---
+
+## 九、深度研究续篇（research/）
+
+本报告为第一层总览。后续六份并行深度研究落在 `research/`，把逆向从"制品/函数级"推进到"语义/方案级"：
+
+- **01 IDA 符号挖掘**：证实 `.i64` 无人工符号，命名价值≈0，放弃从此挖命名。
+- **02 .rsrc 资源提取**：73 资源 / 195 命令 ID / 48 对话框 / 14 加速键 + 双版二进制资产，命令 ID 可直接数据化为 Rust `enum`。
+- **03 主程序语义精读**：自研 8192 桶 INI 解析器、三类缓存与预读线程、两级命令分派、插件 ABI 加载器。
+- **04 DLL 核心算法语义**：Susie ABI 全层字段布局、GIF 动画、书库内书库、xpdfrc、JP2 忽略标记，给出"必写胶水 vs 交 crate"清单。
+- **05 生态与格式**：`*.lst`=纯文本 CSV、ini≈480 键、Avisynth/Susie 生态定位、`*.mmt` 无样本放弃。
+- **06 Rust 方案重评估**：iced 0.13 + 现代 crate、12-crate 架构、有界预读 + 字节预算缓存、P0–P4 路线、放弃像素级比对。
+
+> 需求口径修正：**不追求像素级一致性**，功能语义等价 / 视觉可接受即可；鼓励采用现代方案替代原版架构。行为基准（Wine+Xvfb 已打通）降级为功能/视觉人工验收的参考，不再是逐像素 diff 门槛。
 
 ---
 
