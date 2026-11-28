@@ -20,11 +20,15 @@
 | IDA 逆向数据库 | 7.4 MB；`python-idb` 实测仅 6 条命名地址、0 注释/结构体，**符号价值≈0，多余价值是函数边界旁证** | `original/MangaMeeya.i64`；`research/01` |
 | 主程序函数级伪代码 | 3,198 份，覆盖 3,595 函数 | `MangaMeeya-伪代码-Ghidra.tar.gz` |
 | 6 个 DLL 伪代码 | 5,795 份（jpg 953 / arc 865 / png 618 / gif 603 / jp2 1213 / pdf 1543） | `MangaMeeya-伪代码-DLL.tar.gz` |
+| 8 个 Avisynth 插件伪代码 | 8/8 全量反编译（MangaMeeya 816 / warpsharp 977 / lanczos3 242 / …） | `research/07` |
 | 主程序语义精读 | 自研 8192 桶哈希 INI 解析器、三类缓存、两级命令分派、插件 ABI 加载器 | `research/03` |
 | 6 DLL 语义精读 | Susie ABI 全层、GIF 动画、书库内书库、xpdfrc、JP2 marker 白名单 | `research/04` |
+| Avisynth 滤镜语义 | 脚本引擎在主程序 EXE、14 转换 BT.601、ResizeProc2 三核、warpsharp 核 | `research/07` |
+| 完整规格文档 | 快捷键表(键盘/鼠标/手势/手柄)、20 Script、8 .def 参数、命令 ID 1–175 | `research/08` |
+| 【未明】项攻克 | 列表三函数/0x1cB 布局/预读喂页定案；滤镜编号强推断映射 | `research/09` |
 | PE 资源全提取 | 73 资源项 / 195 命令 ID / 48 对话框 / 14 加速键；intl+JP 双版图标光标位图 manifest | `research/02` + `research/02-rsrc-assets/` |
 | 生态与专有格式 | `*.lst` 纯文本 CSV 规格、ini 约 480 键结构、Avisynth/Susie 生态定位、幻灯片脚本 | `research/05` |
-| 行为基准 | Wine9+Xvfb 跑通原版、错误日志 0、图片正常渲染（**语义参考，非像素门槛**） | 本文档第六节 |
+| 行为基准 + 动态验证 | Wine9+Xvfb 跑通、错误日志 0；标题状态出口/缩放自适应/跨目录跳转实测 | 本文档第六节 + `research/10` |
 | 逆向环境 | Node24 + JDK25 + Ghidra12.2 + REA6.9.0 | `REA环境配置.sh` |
 
 ---
@@ -35,9 +39,9 @@
 
 | # | 缺口 | 现状 | 下一步 |
 |---|---|---|---|
-| A1 | **工程骨架** | 无 Cargo workspace、无 crate 划分 | 按 `research/06 §4.1` 建 12-crate workspace，先落 `core`/`config` |
-| A2 | **技术选型** | ✅ **已定**（原为缺口） | 直接采用 `research/06` 决策：iced 0.13 / image 系 / unarc-rs+sevenz-rust2 / pdfium-render / tokio+rayon |
-| A3 | **行为基准** | ✅ Wine+Xvfb 已打通；口径改为"功能/视觉人工验收"，Wine 截图仅参考 | 保留作回归参考，不再作为像素 diff 门槛 |
+| A1 | **工程骨架** | ✅ **P0 已落地**：13-crate workspace，`core`/`config` 有实现（615 行），9 测全绿 | P1 接 `codec-image`/`ui-iced`/`app` |
+| A2 | **技术选型** | ✅ **已定** | 直接采用 `research/06` 决策：iced 0.13 / image 系 / unarc-rs+sevenz-rust2 / pdfium-render / tokio+rayon |
+| A3 | **行为基准** | ✅ Wine+Xvfb 已打通 + 动态行为实测（`research/10`）；口径为"功能/视觉人工验收" | 保留作回归参考，不再作为像素 diff 门槛 |
 
 ### B 层 —— 功能等价所需（部分已由深挖报告补齐）
 
@@ -45,9 +49,9 @@
 |---|---|---|---|
 | B1 | 7 个 DLL 函数级伪代码 | ✅ **完成**：6 个 DLL 共 5,795 份 + ABI/库依赖实证 | 按 `research/04` 的"胶水 vs 库内部"清单实现，库算法交 crate |
 | B2 | IDA 符号深度利用 | ✅ **探明**：`.i64` 无人工符号，边际增益≈0 | 放弃从 `.i64` 挖命名，转向语义推断（已在 03/04 完成） |
-| B3 | 动态行为 | 静态研究为主；Wine 可跑但未系统记录消息序列 | 仅对语义存疑点用 Wine+x64dbg 定点验证，不再全量动态逆向 |
-| B4 | 精确文件格式 | ✅ `*.lst`/ini 结构已固化（`research/05`）；`*.mmt` 无样本放弃 | 按 `research/05` schema 写解析/序列化 |
-| B5 | 菜单/对话框资源 | ✅ **完成**：`research/02` 提取 195 命令 ID + 48 对话框 + 14 加速键 + 双版资产 | 命令 ID → `enum Command: u16` 数据化，UI 重写非移植 |
+| B3 | 动态行为 | ✅ **已验证**：Wine+xdotool 实测翻页/缩放/跨目录（`research/10`）；未明项静态攻克见 `research/09` | 无需全量动态逆向；仅滤镜编号/插件内部分派留待实现时比对 |
+| B4 | 精确文件格式 | ✅ `*.lst`/ini 结构已固化（`research/05`+`08`）；`*.mmt` 无样本放弃 | 按 schema 写解析/序列化（config 已实现并实测） |
+| B5 | 菜单/对话框资源 | ✅ **完成**：195 命令 ID + 48 对话框 + 14 加速键 + 完整快捷键表(`research/08`) | ✅ 已落地：`core::CommandId`(34 语义+Raw 透传) + `Keymap`；UI 重写非移植 |
 
 ### C 层 —— 超越原版的可选目标
 
@@ -68,7 +72,9 @@ SIMD/GPU 加速、WASM 插件、移动端、多语言、现代安全加固——
 
 ---
 
-## 五、本轮深度研究成果（6 份，全部可复核）
+## 五、深度研究成果（10 份，全部可复核）
+
+**首批 6 份**（静态深挖）：
 
 | 报告 | 核心结论 |
 |---|---|
@@ -79,7 +85,16 @@ SIMD/GPU 加速、WASM 插件、移动端、多语言、现代安全加固——
 | `research/05-生态与格式.md` | `*.lst`=纯文本 CSV、ini 约 480 键、Avisynth 8 滤镜/Susie 14 插件定位、`*.mmt` 无样本放弃 |
 | `research/06-Rust方案重评估.md` | iced 0.13 + 现代 crate 方案、12-crate 架构、有界预读+字节预算缓存、P0–P4 路线、放弃像素级比对 |
 
-索引见 `research/README.md`；提取的二进制资产见 `research/02-rsrc-assets/{intl,jp}/`。
+**第二轮补挖 4 份**（07–10，攻克剩余盲区）：
+
+| 报告 | 核心结论 |
+|---|---|
+| `research/07-Avisynth插件逆向.md` | 8/8 DLL 首次全量反编译；**脚本引擎实在主程序 EXE**（推翻 05 表述）；14 转换 BT.601；ResizeProc2 三核；warpsharp `[1,4,6,4,1]/16` |
+| `research/08-遗漏文档取证.md` | 完整快捷键表(键盘/鼠标/手势/手柄)、20 Script 全文、8 .def 参数表、命令 ID 1–175 全表；纠正 key.txt 误判 |
+| `research/09-未明函数深挖.md` | 列表三函数定案(加载/upsert/查找范围)、0x1cB=std::string、预读/状态机喂页定案并修正 03 一处推断；滤镜编号强推断映射 |
+| `research/10-动态行为验证.md` | Wine+Xvfb 实测：标题=状态出口、缩放按尺寸自适应(337%~8000%)、跨目录跳转含非图片、Home/End/PageUp 有效 |
+
+索引见 `research/README.md`；提取的二进制资产见 `research/02-rsrc-assets/{intl,jp}/`。**剩余"未明"仅 2 项**：滤镜编号↔插件内部分派（实现时比对）、缩略图精确触发（现代方案替代）。
 
 ---
 
@@ -101,13 +116,14 @@ SIMD/GPU 加速、WASM 插件、移动端、多语言、现代安全加固——
 ## 七、建议的最小启动顺序（更新）
 
 ```
-1. ✅ 行为基准可行性    Wine+Xvfb 跑通               ← 已完成
-2. ✅ 补齐最大黑盒      6 DLL 伪代码 + 语义精读        ← 已完成
-3. ✅ 定选型            06 报告给出完整决策矩阵        ← 已完成
-4. ⬜ 建骨架            Cargo workspace + core/config  ← 当前下一步
-5. ⬜ 逐模块 TDD        按 research/04 胶水清单实现，功能/视觉验收（非像素比对）
+1. ✅ 行为基准可行性    Wine+Xvfb 跑通 + 动态验证         ← 已完成(10)
+2. ✅ 补齐最大黑盒      6 DLL + 8 插件全反编译 + 语义精读   ← 已完成(04/07)
+3. ✅ 定选型            06 报告给出完整决策矩阵            ← 已完成
+4. ✅ 建骨架            P0: 13-crate + core/config + 9测    ← 已完成(mangameeya-rs/)
+5. ✅ 补规格            完整键表/命令ID/未明函数攻克        ← 已完成(08/09)
+6. ⬜ P1 逐模块 TDD      codec-image/ui-iced/app，功能/视觉验收（非像素比对）← 当前下一步
 ```
 
 ---
 
-*本文档与逆向报告、`research/` 六份报告、主程序及 DLL 伪代码包配套，纳入 Git 版本管理，方便跨会话继续。*
+*本文档与逆向报告、`research/` 十份报告、主程序及 DLL 伪代码包配套，纳入 Git 版本管理，方便跨会话继续。*
