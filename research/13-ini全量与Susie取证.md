@@ -123,7 +123,7 @@
 | L63 | `OptionalWidth` | `63` | `0` | int(px) | 可选加载宽/高（像素） |
 | L64 | `OptionalHeight` | `0` | `0` | int(px) | 可选加载宽/高（像素） |
 | L65 | `OptionalLoad` | `0` | `0` | bool | 按可选尺寸加载 |
-| L66 | `SubFolder` | `14` | `0` | int(bitmask) | 子文件夹递归标志（文档 0/1/2，样本 14 为位掩码组合）【部分未明】 |
+| L66 | `SubFolder` | `14` | `0` | int(bitmask) | 三态"读入确认模式"打包位掩码：bits0-1=子文件夹(0=询问/1=读入/2=不读入)、bit2=读入文件夹内书库、bit3=读入书库内书库；14=0b1110 归一化后等价 2（不读入）（见 research/25 §2，逐位已定案） |
 | L67 | `Begin` | `1` | `0` | int | 起始页/开始标志 |
 | L68 | `Distance1` | `1` | `1` | int | 翻页距离：命令 0/1、4/5、6/7、8/9 分别取 Distance1..4（实证 0x4a8ef0:169-230） |
 | L69 | `Distance2` | `5` | `5` | int | 翻页距离：命令 0/1、4/5、6/7、8/9 分别取 Distance1..4（实证 0x4a8ef0:169-230） |
@@ -306,7 +306,7 @@
 | L219 | `RowSpace` | `0` | `—` | int(px) | 行/列间距 |
 | L220 | `ColumnSpace` | `0` | `—` | int(px) | 行/列间距 |
 | L221 | `Save` | `0` | `—` | int(flag) | 缩略图保存策略 |
-| L222 | `Name` | `0` | `—` | string(regex) | 搜索条件：文件名正则（自定义正则，见 î+.txt 的 \v(w,n) 语法） |
+| L222 | `Name` | `0` | `—` | int(enum) | 缩略图下方显示文件名的行数：0=不显示/1=1行/2=2行（见 research/25 §3，纠正本表原 string(regex) 误标） |
 | L223 | `SaveFolder` | `(空)` | `—` | path | 缩略图保存目录 |
 
 ### `[ThumbNail2]`（11 键）
@@ -322,7 +322,7 @@
 | L232 | `RowSpace` | `0` | `—` | int(px) | 行/列间距 |
 | L233 | `ColumnSpace` | `0` | `—` | int(px) | 行/列间距 |
 | L234 | `Save` | `0` | `—` | int(flag) | 缩略图保存策略 |
-| L235 | `Name` | `0` | `—` | string(regex) | 搜索条件：文件名正则（自定义正则，见 î+.txt 的 \v(w,n) 语法） |
+| L235 | `Name` | `0` | `—` | int(enum) | 缩略图下方显示文件名的行数：0=不显示/1=1行/2=2行（见 research/25 §3，纠正本表原 string(regex) 误标） |
 | L236 | `SaveFolder` | `(空)` | `—` | path | 缩略图保存目录 |
 
 ### `[ThumbNail3]`（11 键）
@@ -338,7 +338,7 @@
 | L245 | `RowSpace` | `1` | `—` | int(px) | 行/列间距 |
 | L246 | `ColumnSpace` | `1` | `—` | int(px) | 行/列间距 |
 | L247 | `Save` | `0` | `—` | int(flag) | 缩略图保存策略 |
-| L248 | `Name` | `1` | `—` | string(regex) | 搜索条件：文件名正则（自定义正则，见 î+.txt 的 \v(w,n) 语法） |
+| L248 | `Name` | `1` | `—` | int(enum) | 缩略图下方显示文件名的行数：0=不显示/1=1行/2=2行（见 research/25 §3，纠正本表原 string(regex) 误标） |
 | L249 | `SaveFolder` | `(空)` | `—` | path | 缩略图保存目录 |
 
 ### `[ThumbNail4]`（11 键）
@@ -354,7 +354,7 @@
 | L258 | `RowSpace` | `1` | `—` | int(px) | 行/列间距 |
 | L259 | `ColumnSpace` | `1` | `—` | int(px) | 行/列间距 |
 | L260 | `Save` | `0` | `—` | int(flag) | 缩略图保存策略 |
-| L261 | `Name` | `1` | `—` | string(regex) | 搜索条件：文件名正则（自定义正则，见 î+.txt 的 \v(w,n) 语法） |
+| L261 | `Name` | `1` | `—` | int(enum) | 缩略图下方显示文件名的行数：0=不显示/1=1行/2=2行（见 research/25 §3，纠正本表原 string(regex) 误标） |
 | L262 | `SaveFolder` | `(空)` | `—` | path | 缩略图保存目录 |
 
 ### `[ThumbNail5]`（11 键）
@@ -370,7 +370,7 @@
 | L271 | `RowSpace` | `35` | `—` | int(px) | 行/列间距 |
 | L272 | `ColumnSpace` | `0` | `—` | int(px) | 行/列间距 |
 | L273 | `Save` | `16` | `—` | int(flag) | 缩略图保存策略 |
-| L274 | `Name` | `0` | `—` | string(regex) | 搜索条件：文件名正则（自定义正则，见 î+.txt 的 \v(w,n) 语法） |
+| L274 | `Name` | `0` | `—` | int(enum) | 缩略图下方显示文件名的行数：0=不显示/1=1行/2=2行（见 research/25 §3，纠正本表原 string(regex) 误标） |
 | L275 | `SaveFolder` | `(空)` | `—` | path | 缩略图保存目录 |
 
 ### `[Loupe]`（5 键）
@@ -1061,7 +1061,7 @@ ini 中**没有**「线程数」键【实证】；只有 `PrepageThreadPriority=
 | 1 | `DefaultProfile=13`（L751）已指定，但 `AvisynthFilter=0`（L752）全局关闭滤镜 | `AvisynthPlugin` 段 | 【推断】默认 Profile 是「待启用配置」，不是当前生效状态；Rust 不应因 Profile 存在就自动开启滤镜 |
 | 2 | `PageMode=1`（单页，L16）却配了 `AutoDisp TwoPage=@height>@width`（L741）自动双页表达式 | `[Config]`/`[AutoDisp]` | 【推断】表达式在单页模式下不生效；两者不矛盾但**不可据此推断运行时为双页** |
 | 3 | `Sort=12`（L90），程序默认 1，文档标 0-11 | `0x498760.c:858`；05 §4.2 | 【实证】越界值；Rust 解析应做范围钳制或保留原值并 fallback，不可直接 `match` 导致 panic |
-| 4 | `SubFolder=14`（L66），文档标 0/1/2 | 05 §4.2；`0x498760.c:300` 默认 0 | 【实证】14=二进制 1110，为**位掩码组合**，文档取值表不完整；逐位语义【未明】 |
+| 4 | `SubFolder=14`（L66），文档标 0/1/2 | 05 §4.2；`0x498760.c:300` 默认 0 | ~~逐位语义【未明】~~ → **research/25 §2 已定案**：`0x408d86-0x408de6` 位测试实证，bits0-1=子文件夹三态(0询问/1读入/2不读入)、bit2=文件夹内书库、bit3=书库内书库；14 归一化后等价 2 |
 | 5 | `PlayInterval=1000` 已设但 `AutoPageChange=0` | L308/L87 | 【推断】分属幻灯片与阅读两套机制，非硬矛盾（见 §3.3） |
 | 6 | `FilpScaleMode`（L19）拼写错误（Flip→Filp） | ini 原文 | 【实证】Rust 必须按原拼写解析，或同时接受两种拼写；改成 `FlipScaleMode` 会丢失用户配置 |
 | 7 | `[PadKeyConfig]` 空段 vs `[PadDevice_1]` 59 键 | L403/L405 | 【实证】两套手柄机制并存；Rust 应同时保留两个结构，不可合并 |
