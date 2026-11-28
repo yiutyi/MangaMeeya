@@ -172,6 +172,205 @@ impl Default for ViewportState {
     }
 }
 
+/// 按键绑定表：原版键位来自 research/08 §3.8.1（日文规格），用命令 ID 间接引用。
+/// 默认映射复刻原版；用户可覆盖。用字符串表示按键，避免绑定特定 GUI 框架的 KeyCode 类型。
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Keymap {
+    bindings: std::collections::HashMap<String, CommandId>,
+}
+
+impl Keymap {
+    /// 原版默认键位（research/08 §3.8.1 实测）。
+    pub fn original() -> Self {
+        use CommandId::*;
+        let mut m = std::collections::HashMap::new();
+        for (key, cmd) in [
+            ("Right", NextPage), ("Left", PrevPage), ("Down", StepForward), ("Up", StepBack),
+            ("End", LastPage), ("Home", FirstPage), ("space", ToggleDoublePage),
+            ("Return", ToggleFullscreen), ("+", ZoomIn), ("-", ZoomOut),
+            ("l", ToggleLoupe), ("a", ThumbnailOneScreen), ("h", ThumbnailEightColumns),
+            ("f", ToggleFilter), ("Delete", Raw(153)), ("Insert", InsertBlankPage),
+        ] {
+            m.insert(key.to_string(), cmd);
+        }
+        Self { bindings: m }
+    }
+
+    pub fn get(&self, key: &str) -> Option<CommandId> {
+        self.bindings.get(key).copied()
+    }
+
+    pub fn bind(&mut self, key: impl Into<String>, cmd: CommandId) {
+        self.bindings.insert(key.into(), cmd);
+    }
+
+    pub fn len(&self) -> usize { self.bindings.len() }
+    pub fn is_empty(&self) -> bool { self.bindings.is_empty() }
+}
+
+impl Default for Keymap {
+    fn default() -> Self { Self::original() }
+}
+
+/// 命令 ID：对应原版 1–175 命令编号表（research/08 §3.1）。
+/// 常用命令语义化；其余 ID 通过 `CommandId::Raw(u16)` 透传，保证未知 ID 不丢失。
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum CommandId {
+    /// 下一页（原版 ID 1）
+    NextPage,
+    /// 上一页（原版 ID 2）
+    PrevPage,
+    /// 前进一张（原版 ID 3）
+    StepForward,
+    /// 后退一张（原版 ID 4）
+    StepBack,
+    /// 页向下（原版 ID 5）
+    PageDown,
+    /// 页向上（原版 ID 6）
+    PageUp,
+    /// 按比例前进（原版 ID 9）
+    JumpRatioForward,
+    /// 按比例后退（原版 ID 10）
+    JumpRatioBack,
+    /// 末页（原版 ID 11）
+    LastPage,
+    /// 首页（原版 ID 12）
+    FirstPage,
+    /// 到指定页（原版 ID 13）
+    GotoPage,
+    /// 单/双页切换（原版 ID 15）
+    ToggleDoublePage,
+    /// 放大（原版 ID 20）
+    ZoomIn,
+    /// 缩小（原版 ID 21）
+    ZoomOut,
+    /// 全屏切换（原版 ID 23）
+    ToggleFullscreen,
+    /// 适应窗口（原版 ID 26）
+    FitWindow,
+    /// 原寸显示（原版 ID 27）
+    OriginalSize,
+    /// 放大镜切换（原版 ID 29）
+    ToggleLoupe,
+    /// 缩略图1屏（原版 ID 34）
+    ThumbnailOneScreen,
+    /// 缩略图8列（原版 ID 35）
+    ThumbnailEightColumns,
+    /// 滤镜开关（原版 ID 42）
+    ToggleFilter,
+    /// 打开文件（原版 ID 64）
+    OpenFile,
+    /// 退出（原版 ID 70）
+    Exit,
+    /// 下一个文件夹（原版 ID 74）
+    NextFolder,
+    /// 上一个文件夹（原版 ID 75）
+    PrevFolder,
+    /// 加入收藏（原版 ID 81）
+    AddFavorite,
+    /// 左开/右开切换（原版 ID 83）
+    ToggleBinding,
+    /// 播放（原版 ID 110）
+    Play,
+    /// 暂停（原版 ID 111）
+    Pause,
+    /// 书架显示切换（原版 ID 131）
+    ToggleBookshelf,
+    /// 自动双页（原版 ID 137）
+    AutoDoublePage,
+    /// 撤销（原版 ID 154）
+    Undo,
+    /// 重做（原版 ID 155）
+    Redo,
+    /// 插入白纸页（原版 ID 164）
+    InsertBlankPage,
+    /// 未实现/未知命令，原样透传（ini 的 CMDn、工具栏、手柄按钮都存此整数）
+    Raw(u16),
+}
+
+impl CommandId {
+    /// 从原版命令编号构造。已知 ID 映射到语义变体，未知保留 Raw。
+    pub fn from_raw(id: u16) -> Self {
+        match id {
+            1 => CommandId::NextPage,
+            2 => CommandId::PrevPage,
+            3 => CommandId::StepForward,
+            4 => CommandId::StepBack,
+            5 => CommandId::PageDown,
+            6 => CommandId::PageUp,
+            9 => CommandId::JumpRatioForward,
+            10 => CommandId::JumpRatioBack,
+            11 => CommandId::LastPage,
+            12 => CommandId::FirstPage,
+            13 => CommandId::GotoPage,
+            15 => CommandId::ToggleDoublePage,
+            20 => CommandId::ZoomIn,
+            21 => CommandId::ZoomOut,
+            23 => CommandId::ToggleFullscreen,
+            26 => CommandId::FitWindow,
+            27 => CommandId::OriginalSize,
+            29 => CommandId::ToggleLoupe,
+            34 => CommandId::ThumbnailOneScreen,
+            35 => CommandId::ThumbnailEightColumns,
+            42 => CommandId::ToggleFilter,
+            64 => CommandId::OpenFile,
+            70 => CommandId::Exit,
+            74 => CommandId::NextFolder,
+            75 => CommandId::PrevFolder,
+            81 => CommandId::AddFavorite,
+            83 => CommandId::ToggleBinding,
+            110 => CommandId::Play,
+            111 => CommandId::Pause,
+            131 => CommandId::ToggleBookshelf,
+            137 => CommandId::AutoDoublePage,
+            154 => CommandId::Undo,
+            155 => CommandId::Redo,
+            164 => CommandId::InsertBlankPage,
+            other => CommandId::Raw(other),
+        }
+    }
+
+    /// 还原为原版命令编号（配置/工具栏持久化用）。
+    pub fn to_raw(self) -> u16 {
+        match self {
+            CommandId::NextPage => 1,
+            CommandId::PrevPage => 2,
+            CommandId::StepForward => 3,
+            CommandId::StepBack => 4,
+            CommandId::PageDown => 5,
+            CommandId::PageUp => 6,
+            CommandId::JumpRatioForward => 9,
+            CommandId::JumpRatioBack => 10,
+            CommandId::LastPage => 11,
+            CommandId::FirstPage => 12,
+            CommandId::GotoPage => 13,
+            CommandId::ToggleDoublePage => 15,
+            CommandId::ZoomIn => 20,
+            CommandId::ZoomOut => 21,
+            CommandId::ToggleFullscreen => 23,
+            CommandId::FitWindow => 26,
+            CommandId::OriginalSize => 27,
+            CommandId::ToggleLoupe => 29,
+            CommandId::ThumbnailOneScreen => 34,
+            CommandId::ThumbnailEightColumns => 35,
+            CommandId::ToggleFilter => 42,
+            CommandId::OpenFile => 64,
+            CommandId::Exit => 70,
+            CommandId::NextFolder => 74,
+            CommandId::PrevFolder => 75,
+            CommandId::AddFavorite => 81,
+            CommandId::ToggleBinding => 83,
+            CommandId::Play => 110,
+            CommandId::Pause => 111,
+            CommandId::ToggleBookshelf => 131,
+            CommandId::AutoDoublePage => 137,
+            CommandId::Undo => 154,
+            CommandId::Redo => 155,
+            CommandId::InsertBlankPage => 164,
+            CommandId::Raw(id) => id,
+        }
+    }
+}
 /// 路径工具：统一路径字符串（Windows 原版路径兼容，research/05 §1）。
 pub fn path_lossy(p: &Path) -> String {
     p.to_string_lossy().into_owned()
@@ -224,6 +423,24 @@ mod tests {
         assert_eq!(ok.unwrap().byte_len(), 16);
         let bad = DecodedImage::new(2, 2, vec![0; 15]);
         assert!(matches!(bad, Err(CoreError::InvalidImage { .. })));
+    }
+
+    #[test]
+    fn command_id_roundtrip() {
+        assert_eq!(CommandId::from_raw(1), CommandId::NextPage);
+        assert_eq!(CommandId::NextPage.to_raw(), 1);
+        assert_eq!(CommandId::from_raw(999), CommandId::Raw(999));
+        assert_eq!(CommandId::Raw(999).to_raw(), 999);
+    }
+
+    #[test]
+    fn original_keymap_matches_spec() {
+        let km = Keymap::original();
+        assert_eq!(km.get("Right"), Some(CommandId::NextPage));
+        assert_eq!(km.get("Home"), Some(CommandId::FirstPage));
+        assert_eq!(km.get("space"), Some(CommandId::ToggleDoublePage));
+        assert_eq!(km.get("Return"), Some(CommandId::ToggleFullscreen));
+        assert!(km.len() >= 16);
     }
 
     #[test]
