@@ -1,2 +1,7 @@
 .codebuddy/
 mangameeya-rs/target/
+# 第五轮中间产物：伪代码解压副本（原始 tar.gz 已入库）+ rar 原始解包
+research/r5-work/decomp-main/
+research/r5-work/decomp-dll/
+research/r5-work/from-rar/
+research/r5-work/selfmade/
