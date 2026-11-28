@@ -1152,6 +1152,7 @@ GetPluginInfo(0, sig, 8)                // 取签名
 | 插件自述 | `ifdds2.txt:5-7,63`：DDS 插件可用于 SUSIE/ViX；装到 susie.exe 同目录，下次启动生效，运行不需 DirectX Runtime | 印证「目录扫描 + 重启生效」 |
 
 **【实证】** `Susie.txt:26`（alpha8 更新履历）还记载「起動オプション'-s'対応」；`Susie.txt:61`（alpha3）记载「サムネールファイルの読み込み(フォルダ内の_thumbnail.sueのみ)」——即缩略图缓存文件名 `_thumbnail.sue`；这一文件名此前 08 未单列。
+> **第七轮修正（28 报告 §6.2）**：上述 `_thumbnail.sue` 是 alpha3 时期的旧名。`Susie.txt:1` 的 "Ver0.50 alpha6" 也是未更新的过期文本——版本资源 `0.50.0.9` + PE 时间戳 `2009-02-02` + 更新履历末尾 `alpha9 2009/02/03` 一致指向 **alpha9**。当前 alpha9 二进制用的缩略图文件名是 **`_thumbnl.sue2`**（`nl` 非 `nail`），新增 `.sue2`（静态 SQLite + JPEG BLOB，schema 101）与 `-journal` 文件（字符串 `0x7e70a-0x7e770`）。此为 Susie.exe 独有缓存，非图像格式，MangaMeeya 不产/不读。
 
 ### 6.5 对 Rust 版兼容性的判定
 
