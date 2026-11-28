@@ -85,7 +85,7 @@
 | L25 | `ScaleFilter` | `6` | `4` | int(enum) | 缩放滤镜 ID（程序默认 4；样本 6） |
 | L26 | `PageTrackBar` | `1` | `—` | bool | 显示页码跟踪条 |
 | L27 | `Overlay` | `0` | `0` | bool | 叠加显示模式 |
-| L28 | `PageEffect` | `0` | `0` | bool | 翻页特效开关 |
+| L28 | `PageEffect` | `0` | `0` | int(bitmask) | 翻页特效位掩码（第八轮 33 报告纠正原 bool 误标）：bit0=翻页音效 `page.wav` 禁用位、bit1=翻页动画禁用位、值≥8 才进入特效分支；默认 0 表示全关 |
 | L29 | `FlipWait` | `15` | `20` | int(ms) | 翻页等待时间（程序默认 20ms，样本 15） |
 | L30 | `CaptionText` | `1` | `0` | bool | 标题栏显示页码/尺寸/缩放/路径等状态文字 |
 | L31 | `DispTextInfo` | `1` | `1` | bool | 显示文本信息 |

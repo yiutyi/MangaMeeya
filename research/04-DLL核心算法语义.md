@@ -134,7 +134,7 @@ int  GetPreview    (...);                                       // 全部返回 
 
 - **签名检测**：`CheckPicture`（`0x10002f90`）从流读 8 字节 → `FUN_10004410(0x10004410:36-43)` 与硬编码 `89 50 4E 47 0D 0A 1A 0A` 做逐字节比较，不相等走 `memcmp` 风格返回非 0。胶水，必须复现「8 字节 PNG 魔数」。
 - **核心 `FUN_10003060`**（`0x10003060`，🟢 精读）：
-  - 调 `FUN_10005780("1.2.5",...)` 创建 libpng 对象（**内嵌 libpng 版本 1.2.5**，字符串取证）。
+  - 调 `FUN_10005780("1.2.5",...)` 创建 libpng 对象（`"1.2.5"` 是**调用方编译时 png.h 声明版本**；**第八轮 30 报告实证内嵌 libpng 实为 1.2.6**——库内版本检查串在 `png_functions/0x10004a80.c:52` 为 `"1.2.6"`，传入 1.2.5 因同属 1.2.x 兼容分支放行；本处原"内嵌 1.2.5"归因已更正）。
   - gamma 处理：`0.45455`/`2.2` 常量（`0x10003060:93-109`），`if (0.05 < |gamma*2.2-1|)` 时对每个调色板项做 gamma 校正（`FUN_10018fe0/FUN_10018f1c`）。
   - 透明度：`local_1c[0x19] & 1/2/4` 三种位（tRNS / alpha / palette alpha），分别调用 `FUN_10005e90/FUN_10005ea0/FUN_10005870` 设置。
   - 调色板：按位深 `local_20 ∈ {1,2,4,8}` 生成 `2^bitdepth` 项梯度（`0x10003060:158-167`），或读取 PNG palette（`0x10003060:185-200`）。
@@ -302,7 +302,7 @@ loadScale  100      # 读取缩放百分比（私有扩展，仅 Susie 模式有
 | DLL | 推荐 crate | **必须自己写的胶水** | 可忽略（库内部） |
 |---|---|---|---|
 | `jpg.dll` | `zune-jpeg` / `image` | `FF D8` 检测、`*.jpg;*.jpeg`、`PICFILEINFO` bpp 映射、region 参数语义 | IJL DCT/Huffman/颜色转换、IJL 结构布局 |
-| `png.dll` | `png` | 8 字节魔数检测、bottom-up 行序、stride 4 对齐、gamma/tRNS、`PICINFO` 0x428 布局、取消回调 | libpng 1.2.5 内部、zlib CRC |
+| `png.dll` | `png` | 8 字节魔数检测、bottom-up 行序、stride 4 对齐、gamma/tRNS、`PICINFO` 0x428 布局、取消回调 | libpng 1.2.6 + zlib 1.1.4 内部（30 报告更正原 1.2.5/1.2.1）、CRC |
 | `gif.dll` | `gif` | **多帧→归档语义**、`GifGetDelayTime`(Cs 原值)、32bpp 输出约束、disposal 合成、GifAddFrame 自动色深量化 | LZW、块解析内部、0x458 记录布局 |
 | `arc.dll` | `zip`+`sevenz-rust`+（RAR/LZH 绑定或自实现） | 扩展名别名 CBZ/CBR/CBL、`ARC_FILEINFO`/`FILEINFO` 布局、注释、Unix 时间戳、**书库内书库递归解压到 `MangaMeeya_Temp`** | 7-Zip/bzip2/zlib 内部、处理器 vtable |
 | `jp2.dll` | `openjpeg` | marker 白名单（可选严格拒绝 RGN/POC/CRG）、`PICFILEINFO` 对接、JP2 box brand 校验 | 小波 9/7 & 5/3、EBCOT、码块 |
