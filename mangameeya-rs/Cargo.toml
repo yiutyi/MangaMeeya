@@ -1,0 +1,27 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/core",
+    "crates/config",
+    "crates/codec-image",
+    "crates/codec-jp2",
+    "crates/codec-pdf",
+    "crates/archive",
+    "crates/image-fx",
+    "crates/cache",
+    "crates/prefetch",
+    "crates/library",
+    "crates/ui-iced",
+    "crates/platform",
+    "crates/app",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+rust-version = "1.93"
+
+[workspace.dependencies]
+core = { path = "crates/core" }
+config = { path = "crates/config" }
