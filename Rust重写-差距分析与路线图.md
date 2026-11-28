@@ -21,7 +21,7 @@
 | 主程序函数级伪代码 | 3,198 份，覆盖 3,595 函数 | `MangaMeeya-伪代码-Ghidra.tar.gz` |
 | 6 个 DLL 伪代码 | 5,795 份（jpg 953 / arc 865 / png 618 / gif 603 / jp2 1213 / pdf 1543） | `MangaMeeya-伪代码-DLL.tar.gz` |
 | 8 个 Avisynth 插件伪代码 | 8/8 全量反编译（MangaMeeya 816 / warpsharp 977 / lanczos3 242 / …） | `research/07` |
-| 14 个 Susie 插件 | 🔄 首次全量反编译中 | `research/11` |
+| 14 个 Susie 插件 | 14/14 全 analyze+导出表；5 关键插件全量反编译(1011 份伪代码)，3 类 ABI 变体实证 | `research/11` |
 | 脚本引擎语义 | 语法/@变量/表达式if/错误降级全攻克；token 3/4/5=整/浮点/布尔(修正07)；EBNF+递归下降方案 | `research/12` |
 | ini 全量规格 | 34 段/726 键/595 去重 + 215 项程序默认值；修正 05"480 键"与 08"100ms 翻页" | `research/13` |
 | 核心结构体恢复 | 6 类对象；900B=32×std::string(尺寸自洽)、0x108 预读项、0x90 滤镜对象×11、全局表步长学 | `research/14` |
@@ -102,7 +102,7 @@ SIMD/GPU 加速、WASM 插件、移动端、多语言、现代安全加固——
 
 | 报告 | 核心结论 |
 |---|---|
-| `research/11-Susie插件逆向.md` | 🔄 14 个 `.spi` 首次反编译；ABI 变体、格式识别、归档/图像插件的 crate 替代清单 |
+| `research/11-Susie插件逆向.md` | 14/14 全 analyze+导出表、5 关键插件全量反编译；3 类 ABI 变体；axzip/lhasad 解压代码内嵌(与 sevenz-rust2 无关)；ifdds=45 项像素格式表；GetPreview 仅 ifjpeg 实装 |
 | `research/12-脚本引擎精读.md` | 语法/@变量/表达式if/错误降级全攻克；**token 3/4/5=整/浮点/布尔(修正07)**、`#`=滤镜禁用、@展开在求值期、if 两分支都求值；附 EBNF+递归下降方案 |
 | `research/13-ini全量与Susie取证.md` | 34 段/726 键/595 去重+215 项默认值(**修正 05"480 键"**)；自动翻页默认 1000ms(**修正 08**)；Susie.exe=独立浏览器+.spi 宿主(`00IN/00AM` 校验、注册表 `Takechin\Susie2`) |
 | `research/14-结构体恢复.md` | 从 new 尺寸+偏移恢复 6 类对象；900B=32×std::string(尺寸自洽)、0x108 预读项、0x90 滤镜对象×11；无二进制协议需逐字节复刻 |
@@ -136,7 +136,7 @@ SIMD/GPU 加速、WASM 插件、移动端、多语言、现代安全加固——
 3. ✅ 定选型            06 报告给出完整决策矩阵            ← 已完成
 4. ✅ 建骨架            P0: 13-crate + core/config + 9测    ← 已完成(mangameeya-rs/)
 5. ✅ 补规格            完整键表/命令ID/未明函数攻克        ← 已完成(08/09)
-6. ✅ 第三轮补挖        Susie插件/脚本引擎/ini全量/结构体    ← 已完成(11-14，11进行中)
+6. ✅ 第三轮补挖        Susie插件/脚本引擎/ini全量/结构体    ← 已完成(11-14)
 7. ⬜ P1 逐模块 TDD      codec-image/ui-iced/app，功能/视觉验收（非像素比对）← 当前下一步
 ```
 
