@@ -20,7 +20,7 @@
 | 13 | [ini全量与Susie取证.md](13-ini全量与Susie取证.md) | ini 全键与 Susie.exe？ | 1234 | 34段/726键(去重595)全量语义+215项程序默认值; 修正05"480键"; Susie.exe=独立浏览器(spi宿主,00IN/00AM校验,注册表Takechin\Susie2); 自动翻页默认1000ms |
 | 14 | [结构体恢复.md](14-结构体恢复.md) | 内存里是什么结构？ | 166 | 从 new 尺寸+偏移恢复 6 类对象；900B=32×std::string(尺寸自洽)；0x108 预读项；0x90 滤镜对象×11 |
 | 15 | 滤镜编号定案.md | 静态分派表能定案吗？ | 🔄 生成中 | MangaMeeya.dll 重反编译，编号→核函数分派 |
-| 16 | 子系统序列化.md | QuickSave/Find/BookRack 怎么实现？ | 🔄 生成中 | 保存格式映射、搜索语义、书架持久化 |
+| 16 | [子系统序列化.md](16-子系统序列化.md) | QuickSave/Find/BookRack 怎么实现？ | 241 | QuickSave Format 定案(**推翻13的0=JPG1=PNG猜测**: 0=原格式,1=JPG,2=PNG…); Find两套独立查找; 自研正则方言不能直接用regex crate; BookRack持久化定案 |
 | 17 | [输入与打印子系统.md](17-输入与打印子系统.md) | 命令行/拖放/打印？ | 241 | 命令行 -f/-i/-l/-p/-e/-a 全攻克；HDROP+OLE 汇合 WM_DROPFILES；剪贴板 CF_DIB/TEXT；打印 GDI+网格布局11键 |
 | 18 | [动态定案.md](18-动态定案.md) | 滤镜编号↔算法（头号未明） | — | Wine实测337%放大+锐度/RMSE/视觉三交叉: 0=最近邻,1/5=双线性,2/4=双三次(RMSE=0),6/7=Lanczos3; 解除03/09/10头号未明 |
 
@@ -37,6 +37,10 @@
 4. **ini 键数与翻页间隔**：13 实测 34 段 / 726 键 / 595 去重，修正 05"约 480 键"；自动翻页间隔程序默认 **1000ms**（推荐配置 100ms），修正 08 的"100ms"表述。
 5. **Susie.exe 性质**：13 反编译证实它是**独立浏览器 + `.spi` 宿主**（无导出表、`00IN/00AM` 校验、注册表 `Takechin\Susie2`），非 MangaMeeya 的加载器。
 6. **SPI ABI 细节**：11 首次反编译 14 个 `.spi` 后修正：`ifpsd` 无 `GetPreview` 而是 `ConfigurationDlg`（HMS 出品）、`GetPreview` 仅 ifjpeg 真正实现 1/4 缩略图（其余 13 个 return -1）、`ifdds` 是 45 项像素格式表非 DXT 专用、`sevenz-rust2` 与 .spi 无关（那是 arc.dll 路径）。
+
+### 第四轮补挖（15–18）新增修正
+7. **QuickSave Format**：16 定案 `0=原格式, 1=JPG, 2=PNG…`（推翻 13"0=JPG 1=PNG"猜测）；`[Find]` 与列表内查找是两套独立机制；自研正则方言不能直接用 `regex` crate。
+8. **缩放滤镜编号**：18 用 Wine 动态实证定案 `0=最近邻, 1/5=双线性, 2/4=双三次(RMSE=0), 6/7=Lanczos3`——解除 03/09/10 一致标注的头号【未明】。
 
 ## 二进制资产
 
